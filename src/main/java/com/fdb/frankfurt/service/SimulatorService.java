@@ -24,6 +24,7 @@ public class SimulatorService {
     private static final Logger log = LoggerFactory.getLogger(SimulatorService.class);
 
     private final AccountRepository accountRepository;
+    private final MetricsService metricsService;
     private final TransferService transferService;
 
     private final AtomicBoolean enabled = new AtomicBoolean(false);

@@ -1,0 +1,75 @@
+# Docker-specific configuration - AI disabled since no LLM proxy is available
+spring:
+  application:
+    name: frankfurt-digital-bank
+
+  # 1. PostgreSQL + Flyway
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/frankfurt_bank
+    username: ${DB_USERNAME:bank_admin}
+    password: ${DB_PASSWORD:bank_secure_password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  # 2. Redis with timeout
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
+
+  # 3. Kafka configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        retries: 3
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      group-id: fdb-core-group
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: "*"
+
+  # 4. Actuator configuration
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: "health,info,prometheus,metrics"
+    endpoint:
+      prometheus:
+        enabled: true
+      metrics:
+        enabled: true
+      health:
+        enabled: true
+      info:
+        enabled: true
+
+  # 10. Observability: Micrometer + Prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles:
+        transfer.processing: 50,95,99
+
+  # 11. Spring AI: DISABLED in Docker (no LLM proxy)
+  ai:
+    anthropic:
+      enabled: false
+      api-key: dummy
+      base-url: http://localhost
+      chat:
+        model: claude-3-5-sonnet-20240620

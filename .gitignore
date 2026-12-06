@@ -31,4 +31,5 @@ package-lock.json
 frontend/package-lock.json
 
 # Documentation (internal)
+.claude/
 IMPLEMENTATION_PLAN.md

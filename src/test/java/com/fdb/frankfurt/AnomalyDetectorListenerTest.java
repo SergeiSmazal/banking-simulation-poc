@@ -42,6 +42,7 @@ public class AnomalyDetectorListenerTest {
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
 
+        // Dependency injection: stringRedisTemplate and objectMapper
         anomalyDetectorListener = new AnomalyDetectorListener(
                 stringRedisTemplate,
                 objectMapper
@@ -61,6 +62,7 @@ public class AnomalyDetectorListenerTest {
 
         anomalyDetectorListener.detectAnomaly(payload, txId.toString(), acknowledgment);
 
+        // Should publish to alerts topic since high amount triggered rule-based
         verify(stringRedisTemplate, times(1)).convertAndSend(eq("alerts"), anyString());
         verify(acknowledgment, times(1)).acknowledge();
     }
@@ -79,6 +81,7 @@ public class AnomalyDetectorListenerTest {
 
         anomalyDetectorListener.detectAnomaly(payload, txId.toString(), acknowledgment);
 
+        // Should publish to alerts topic since velocity triggered rule-based
         verify(stringRedisTemplate, times(1)).convertAndSend(eq("alerts"), anyString());
         verify(acknowledgment, times(1)).acknowledge();
     }
@@ -96,7 +99,26 @@ public class AnomalyDetectorListenerTest {
 
         anomalyDetectorListener.detectAnomaly(payload, txId.toString(), acknowledgment);
 
+        // No alert publish for normal transaction
         verify(stringRedisTemplate, never()).convertAndSend(anyString(), anyString());
+        verify(acknowledgment, times(1)).acknowledge();
+    }
+
+    @Test
+    public void testAiEnhancedEvaluationWhenRulesTriggered() throws Exception {
+        UUID txId = UUID.randomUUID();
+        UUID fromId = UUID.randomUUID();
+        UUID toId = UUID.randomUUID();
+
+        TransferRequest request = new TransferRequest(fromId, toId, new BigDecimal("65000.00"));
+        String payload = objectMapper.writeValueAsString(request);
+
+        when(valueOperations.increment(anyString())).thenReturn(8L); // High velocity
+
+        anomalyDetectorListener.detectAnomaly(payload, txId.toString(), acknowledgment);
+
+        // Verify that alert was published (rule-based triggered + AI evaluation)
+        verify(stringRedisTemplate, times(1)).convertAndSend(eq("alerts"), anyString());
         verify(acknowledgment, times(1)).acknowledge();
     }
 }

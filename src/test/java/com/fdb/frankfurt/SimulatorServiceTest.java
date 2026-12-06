@@ -3,6 +3,7 @@ package com.fdb.frankfurt;
 import com.fdb.frankfurt.dto.TransferRequest;
 import com.fdb.frankfurt.model.Account;
 import com.fdb.frankfurt.repository.AccountRepository;
+import com.fdb.frankfurt.service.MetricsService;
 import com.fdb.frankfurt.service.SimulatorService;
 import com.fdb.frankfurt.service.TransferService;
 import org.junit.jupiter.api.Test;
@@ -32,13 +33,14 @@ public class SimulatorServiceTest {
     @Test
     public void doesNotGenerateTransfersWhenDisabled() {
         AccountRepository accountRepository = mock(AccountRepository.class);
+        MetricsService metricsService = mock(MetricsService.class);
         TransferService transferService = mock(TransferService.class);
         when(accountRepository.findAll()).thenReturn(List.of(
                 account(UUID.randomUUID(), "A", new BigDecimal("100")),
                 account(UUID.randomUUID(), "B", new BigDecimal("200"))
         ));
 
-        SimulatorService service = new SimulatorService(accountRepository, transferService);
+        SimulatorService service = new SimulatorService(accountRepository, metricsService, transferService);
         service.simulate();
 
         verify(transferService, never()).createTransfer(any(TransferRequest.class));
@@ -47,13 +49,14 @@ public class SimulatorServiceTest {
     @Test
     public void generatesRandomTransferBetweenTwoAccountsWhenEnabled() {
         AccountRepository accountRepository = mock(AccountRepository.class);
+        MetricsService metricsService = mock(MetricsService.class);
         TransferService transferService = mock(TransferService.class);
         when(accountRepository.findAll()).thenReturn(List.of(
                 account(UUID.randomUUID(), "A", new BigDecimal("100")),
                 account(UUID.randomUUID(), "B", new BigDecimal("200"))
         ));
 
-        SimulatorService service = new SimulatorService(accountRepository, transferService);
+        SimulatorService service = new SimulatorService(accountRepository, metricsService, transferService);
         service.start();
         service.simulate();
 
@@ -63,12 +66,13 @@ public class SimulatorServiceTest {
     @Test
     public void skipsWhenNotEnoughAccounts() {
         AccountRepository accountRepository = mock(AccountRepository.class);
+        MetricsService metricsService = mock(MetricsService.class);
         TransferService transferService = mock(TransferService.class);
         when(accountRepository.findAll()).thenReturn(List.of(
                 account(UUID.randomUUID(), "A", new BigDecimal("100"))
         ));
 
-        SimulatorService service = new SimulatorService(accountRepository, transferService);
+        SimulatorService service = new SimulatorService(accountRepository, metricsService, transferService);
         service.start();
         service.simulate();
 
@@ -78,8 +82,9 @@ public class SimulatorServiceTest {
     @Test
     public void startStopToggleControlState() {
         AccountRepository accountRepository = mock(AccountRepository.class);
+        MetricsService metricsService = mock(MetricsService.class);
         TransferService transferService = mock(TransferService.class);
-        SimulatorService service = new SimulatorService(accountRepository, transferService);
+        SimulatorService service = new SimulatorService(accountRepository, metricsService, transferService);
 
         assertThat(service.isEnabled()).isFalse();
         service.start();
