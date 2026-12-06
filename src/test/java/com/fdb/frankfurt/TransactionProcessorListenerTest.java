@@ -6,6 +6,7 @@ import com.fdb.frankfurt.model.Account;
 import com.fdb.frankfurt.model.Transaction;
 import com.fdb.frankfurt.repository.AccountRepository;
 import com.fdb.frankfurt.repository.TransactionRepository;
+import com.fdb.frankfurt.service.MetricsService;
 import com.fdb.frankfurt.service.TransactionProcessorListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +51,9 @@ public class TransactionProcessorListenerTest {
     @Mock
     private Acknowledgment acknowledgment;
 
+    @Mock
+    private MetricsService metricsService;
+
     private TransactionProcessorListener transactionProcessorListener;
 
     private ObjectMapper objectMapper = new ObjectMapper();
@@ -67,7 +71,8 @@ public class TransactionProcessorListenerTest {
                 transactionRepository,
                 stringRedisTemplate,
                 redissonClient,
-                objectMapper
+                objectMapper,
+                metricsService
         );
     }
 

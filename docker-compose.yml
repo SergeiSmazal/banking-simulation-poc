@@ -85,7 +85,9 @@ services:
 
   # Spring Boot Application
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: fdb-app
     ports:
       - "8080:8080"
@@ -93,6 +95,8 @@ services:
       DB_HOST: postgres
       REDIS_HOST: redis
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      # Use docker profile to disable AI (no LLM proxy available)
+      SPRING_PROFILES_ACTIVE: docker
     depends_on:
       postgres:
         condition: service_healthy

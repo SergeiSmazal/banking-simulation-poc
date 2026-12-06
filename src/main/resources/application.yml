@@ -42,10 +42,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus,metrics,prometheus,metrics
+        include: "*"
   endpoint:
+    prometheus:
+      enabled: true
+    metrics:
+      enabled: true
     health:
-      show-details: always
+      enabled: true
+    info:
+      enabled: true
 
   # 10. Observability: Micrometer + Prometheus metrics
   metrics:
@@ -57,3 +63,11 @@ management:
   distribution:
     percentiles:
       transfer.processing: 50,95,99
+
+  # 11. Spring AI: Anthropic LLM integration (disabled in Docker via environment, enabled for local dev)
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      base-url: ${ANTHROPIC_BASE_URL:}
+      chat:
+        model: claude-3-5-sonnet-20240620
